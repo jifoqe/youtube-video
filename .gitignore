@@ -1,0 +1,14 @@
+models/
+seg/
+wav/
+st/
+*.mp4
+*.log
+voice.wav
+t24.wav
+data.js
+dur.json
+l.txt
+sub.srt
+chap.txt
+__pycache__/

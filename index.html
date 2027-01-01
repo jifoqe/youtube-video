@@ -1,0 +1,60 @@
+<!doctype html><meta charset=utf-8>
+<link rel=stylesheet href="models/font/package/500.css"><link rel=stylesheet href="models/font/package/700.css"><link rel=stylesheet href="models/font/package/900.css">
+<style>
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;overflow:hidden;font-family:'Noto Sans TC';font-weight:500;color:#1c2536;
+background:#f5f2e9 linear-gradient(#e3e0d3 1px,transparent 1px) 0 0/40px 40px;position:relative}
+body:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#e3e0d3 1px,transparent 1px) 0 0/40px 40px}
+#app>*{position:absolute}
+.hd{left:90px;right:90px;top:36px;height:52px;display:flex;align-items:center;gap:22px;font-size:28px}
+.hd b{font-weight:900}.tag{background:var(--c);color:#fff;padding:4px 18px;font-weight:700}.hd i{font-style:normal;margin-left:auto;color:#5a6273}
+.bar{left:0;top:0;height:10px;background:var(--c)}
+.L{left:90px;top:130px;width:740px}
+h1{font-size:60px;line-height:1.25;font-weight:900;margin-bottom:26px;text-wrap:balance}
+.p{font-size:36px;line-height:1.38;padding:9px 0 9px 34px;position:relative}.p:before{content:'';position:absolute;left:0;top:25px;width:16px;height:16px;background:var(--c)}
+.eq{font-size:42px;font-weight:700;color:var(--c);background:#fff;border:3px solid var(--c);padding:10px 22px;margin:12px 0;display:table;white-space:nowrap}
+.lim{font-size:33px;line-height:1.4;background:#1c2536;color:#fff;padding:14px 22px;margin-top:14px}.lim b{color:#ffd166;margin-right:14px}
+canvas{left:870px;top:130px}
+.cap{left:0;right:0;bottom:0;height:140px;background:#1c2536;color:#fff;font-size:50px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center}
+.card{inset:0 0 140px 0;background:var(--c);color:#fff;padding:150px 130px}
+.card .n{font-size:330px;line-height:.95;font-weight:900;position:absolute;right:120px;top:110px;opacity:.28}
+.card .s{font-size:44px;font-weight:700}.card h2{font-size:112px;line-height:1.25;font-weight:900;margin:150px 0 40px;max-width:1500px;text-wrap:balance}.card .d{font-size:36px}
+.mid{left:130px;right:130px;top:150px}.mid h2{font-size:120px;font-weight:900;line-height:1.2}
+.li{font-size:42px;padding:14px 0;border-bottom:2px solid #c9c5b4;display:flex;gap:26px}.li b{width:60px;font-weight:900}.li em{margin-left:auto;font-style:normal;font-size:30px;color:#5a6273}
+.q{font-size:76px;font-weight:900;line-height:1.4;margin-top:60px}.a{font-size:96px;font-weight:900;color:#c2452b;margin-top:60px}
+</style><div id=app></div>
+<script src="data.js"></script><script src="diagrams.js"></script>
+<script>
+const COL=[['物理','#2b59a6'],['化學','#bd4628'],['天文','#5c3d99'],['半導體','#0c7464'],['','#8a5a00']],C={};for(const s of D.scenes)if(!s.kind)C[s.id]=COL.find(x=>s.sub.includes(x[0]))[1];
+const st=D.scenes.filter(s=>!s.kind),cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>1-Math.pow(1-cl(x),3);
+const app=document.getElementById('app');
+const cv=document.createElement('canvas');cv.width=970;cv.height=760;
+function render(t){
+ const s=D.scenes.find(s=>t<s.end)||D.scenes.at(-1);let b=0;s.beats.forEach((x,i)=>{if(t>=x.start)b=i});
+ const on=(i,d=.6)=>i>=s.beats.length?0:ez((t-s.beats[i].start)/d),B=s.beats[b];
+ let c='';for(const k of B.caps)if(t>=k.s&&t<k.e)c=k.x;
+ const col=C[s.id]||'#1c2536',n=st.indexOf(s)+1;document.body.style.setProperty('--c',col);
+ const fade=(i,dy=18)=>`opacity:${on(i)};transform:translateY(${(1-on(i))*dy}px)`;
+ let h='';const head=`<div class=hd style="--c:${col}">${n?`<span class=tag>${n}／${st.length}　${s.sub}</span>`:''}<b>理工技術大事</b><i>${n?s.src:D.meta.date}</i></div>`;
+ let useCv=false;
+ if(s.kind=='intro'){
+  h=head+`<div class=mid>`+(b<1?`<h2 style="margin-top:150px;${fade(0,40)}">理工技術大事</h2><div style="font-size:54px;margin-top:40px;${fade(0,60)}">${D.meta.subtitle}</div>`:
+  st.map((x,i)=>{const o=ez((t-s.beats[1].start-i*.45)/.5);return `<div class=li style="opacity:${o};transform:translateX(${(1-o)*40}px)"><b style="color:${C[x.id]}">${i+1}</b>${x.title}<em>${x.sub}</em></div>`}).join(''))+`</div>`}
+ else if(s.kind=='quiz'){
+  const Q=D.meta.quiz;
+  if(b<1)h=head+`<div class=mid><h2 style="margin-top:180px;${fade(0)}">三題快問快答</h2></div>`;
+  else{const q=Math.floor((b-1)/2),ans=b%2==0,bs=s.beats[b];const left=!ans&&t>bs.voice?1-cl((t-bs.voice)/(bs.end-bs.voice)):1;
+  h=head+`<div class=mid><div style="font-size:44px;font-weight:700;margin-top:60px">第 ${q+1} 題</div><div class=q>${Q[q][0]}</div>${ans?`<div class=a style="${fade(b)}">${Q[q][1]}</div>`:`<div style="height:14px;width:${900*left}px;background:#c2452b;margin-top:110px"></div>`}</div>`}}
+ else if(s.kind=='outro'){
+  const L=['是實驗，還是模擬？','統計夠不夠？','離真正能用，還有多遠？'];
+  h=head+`<div class=mid><h2 style="font-size:88px;margin:40px 0 50px">看到「突破」，先問三件事</h2>${L.map((x,i)=>`<div class=q style="font-size:66px;margin-top:22px;${fade(i+1)}"><span style="color:#c2452b">${i+1}</span>　${x}</div>`).join('')}<div style="font-size:36px;margin-top:70px;${fade(4)}">資料來源見說明欄　｜　旁白為本人聲音的 AI 合成語音</div></div>`}
+ else if(b==0){const o=on(0,.5);h=`<div class=card style="clip-path:inset(0 ${(1-o)*100}% 0 0)"><div class=n>${n}</div><div class=s>${s.sub}</div><h2 style="${fade(0,50)}">${s.title}</h2><div class=d>${s.date}</div></div>`}
+ else{useCv=true;
+  h=head+`<div class=L><h1>${s.title}</h1>`;
+  s.beats.forEach((x,i)=>{if(i>b)return;if(x.p)h+=`<div class=p style="${fade(i)}">${x.p}</div>`;if(x.eq)h+=`<div class=eq style="${fade(i)}">${x.eq}</div>`;if(x.lim)h+=`<div class=lim style="${fade(i)}"><b>注意</b>${x.lim}</div>`});h+='</div>'}
+ h+=`<div class=bar style="width:${t/D.total*100}%"></div><div class=cap>${c}</div>`;
+ app.innerHTML=h;
+ if(useCv){const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,970,760);g.fillStyle='#fffdf7';g.fillRect(0,0,970,760);g.strokeStyle='#1c2536';g.lineWidth=3;g.strokeRect(1.5,1.5,967,757);
+  g.save();DG[s.id](g,b,on,t-s.start,col);g.restore();app.appendChild(cv)}
+}
+window.ready=(async()=>{const tx=[...new Set((JSON.stringify(D)+document.documentElement.innerHTML+Object.values(DG).join('')))].join('');for(const w of [500,700,900])await document.fonts.load(w+' 40px "Noto Sans TC"',tx);await document.fonts.ready;render(0)})();
+</script>
